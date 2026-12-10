@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบงานกิจการนักเรียน ป.ว.ค.</title>
+
+  <!-- ตั้งค่า PWA สำหรับ Android & iOS -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="กิจการ ป.ว.ค.">
+
+  <!-- ไอคอนแอป -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1e3a8a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* หน้าจอโหลดตอนเปิดแอป (Splash Screen) */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.4s ease;
+    }
+    #splash img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      background: #ffffff;
+      padding: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      margin-bottom: 16px;
+    }
+    #splash h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    #splash p {
+      font-size: 0.85rem;
+      color: #dbeafe;
+    }
+    .spinner {
+      margin-top: 20px;
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* กรอบแสดงผล Apps Script เต็มหน้าจอ */
+    iframe#app-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- หน้าจอโหลดเริ่มต้น -->
+  <div id="splash">
+    <img src="./icon-192.png" alt="โลโก้ ป.ว.ค." onerror="this.style.display='none'">
+    <h1>ระบบงานกิจการนักเรียน ป.ว.ค.</h1>
+    <p>โรงเรียนประสาทวิทยาคาร</p>
+    <div class="spinner"></div>
+  </div>
+
+  <!-- อนุญาตสิทธิ์กล้องและพิกัด GPS สำหรับอัปโหลดรูปภารกิจ -->
+  <iframe
+    id="app-frame"
+    allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    // ใส่ลิงก์ Web App (/exec) ของ Google Apps Script ตรงนี้
+    const APP_URL = "https://script.google.com/macros/s/AKfycbxPLkMQn1zuNnfr3BrtoOzFiypSBvktAk85e5q0N7Zp0_kADWo/exec";
+
+    const frame = document.getElementById("app-frame");
+    const splash = document.getElementById("splash");
+
+    frame.src = APP_URL;
+
+    // ซ่อนหน้าจอโหลดเมื่อเว็บแอปโหลดเสร็จ
+    frame.addEventListener("load", () => {
+      setTimeout(() => {
+        splash.style.opacity = "0";
+        setTimeout(() => { splash.style.display = "none"; }, 400);
+      }, 300);
+    });
+
+    // ลงทะเบียน Service Worker เพื่อให้ Chrome อนุญาตการติดตั้งแอป
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
